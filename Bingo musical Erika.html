@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo musical Erika</title>
+<meta name="claude:search" content="App para animar un bingo musical de cumpleaños y egreso. Saca canciones al azar sin repetir, muestra el historial de las que ya sonaron y revisa cuáles de los 20 tableros tienen línea o bingo. Estilo oscuro con letras gruesas celeste grisáceo y nombre en cursiva, como una invitación de fiesta.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Yellowtail&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151515;--panel:#202020;--line:#3a4a50;--teal:#86a9b4;--teald:#5e838e;--ink:#f2f2f2;--mute:#a9b4b7;--hot:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle at 20% 10%,#222 0,transparent 50%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.sp{font-family:"League Spartan",Inter,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:8px 14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;margin-bottom:18px}
+header h1{font-size:clamp(40px,8vw,64px);color:var(--teal)}
+header h1 span{display:block;color:var(--teald)}
+.script{font-family:Yellowtail,cursive;font-size:clamp(34px,6vw,48px);color:var(--ink);line-height:1}
+header p{margin:0;color:var(--mute);flex-basis:100%;font-size:14px}
+</style>
+<header><h1>bingo<span>musical</span></h1><div class="script">-Erika</div><p>Cumple y egreso · 18 de diciembre · 20 tableros</p></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.lab{font-size:13px;color:var(--mute)}
+#nt{font-size:clamp(32px,6vw,52px);color:var(--hot)}
+#na{font-family:Yellowtail,cursive;font-size:30px;color:var(--teal);line-height:1}
+.pop{animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto}
+#draw{background:var(--teal);color:#111;border:0;font-family:"League Spartan",sans-serif;font-weight:800;font-size:22px;padding:12px 26px;min-height:56px}
+#draw:disabled{opacity:.4;cursor:default}
+.sp-link{color:var(--teal);font-size:14px}
+.count{font-size:14px;color:var(--mute)}
+.bar{height:8px;background:#2c2c2c;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.win{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.win h2{font-size:28px;color:var(--teal)}
+.wl{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:6px 12px;font-size:14px;border:1px solid var(--line);background:#191919;min-height:36px}
+.chip.b{background:var(--hot);color:#111;border-color:var(--hot);font-weight:700}
+.chip.l{border-color:var(--teal);color:var(--teal)}
+.empty{color:var(--mute);font-size:14px}
+</style>
+<section class="top">
+ <div class="now">
+  <div class="lab">Ahora suena</div>
+  <div><div id="nt" class="sp">¿Listos?</div><div id="na">aprieta para sacar la primera</div></div>
+  <div><div class="count" id="cnt"></div><div class="bar"><i id="bar"></i></div></div>
+  <div class="row">
+   <button id="draw">Sacar canción</button>
+   <button id="undo">Deshacer</button>
+   <a id="spl" class="sp-link" href="#" hidden>Buscar en Spotify ↗</a>
+  </div>
+ </div>
+ <div class="win">
+  <h2>¡Bingo!</h2>
+  <div class="lab">Tableros completos</div><div class="wl" id="wb"></div>
+  <div class="lab">Con línea (3 en fila)</div><div class="wl" id="wli"></div>
+  <div class="lab">Les falta 1 para bingo</div><div class="wl" id="wn"></div>
+ </div>
+</section>
+
+<style>
+.sec{margin-top:28px}
+.sec h2{font-size:30px;color:var(--teal);margin-bottom:12px}
+.boards{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.boards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.boards button{font-family:"League Spartan",sans-serif;font-weight:800;font-size:20px;padding:6px 0}
+.boards button.sel{background:var(--teal);color:#111;border-color:var(--teal)}
+.boards button.isb{box-shadow:inset 0 0 0 2px var(--hot)}
+.view{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+@media(max-width:700px){.view{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px;font-size:13px;font-weight:700;overflow-wrap:anywhere;position:relative}
+.cell small{font-weight:500;color:var(--mute);font-size:11px;margin-top:3px}
+.cell.on{background:var(--teal);color:#111;border-color:var(--teal)}
+.cell.on small{color:#1f3a42}
+.cell.on::after{content:"✓";position:absolute;top:4px;right:7px;font-size:14px}
+.verdict{font-family:"League Spartan",sans-serif;font-weight:800;font-size:34px;line-height:1.05}
+.verdict small{display:block;font:15px/1.5 Inter,sans-serif;color:var(--mute);margin-top:8px}
+</style>
+<section class="sec">
+ <h2>Revisar un tablero</h2>
+ <div class="boards" id="boards"></div>
+ <div class="view"><div class="grid" id="grid"></div><div class="verdict" id="ver"></div></div>
+</section>
+
+<style>
+.hist{display:flex;flex-wrap:wrap;gap:8px}
+.hist .chip b{color:var(--teal);margin-right:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:28px;padding-top:18px;border-top:1px solid #2a2a2a}
+.foot .lab{flex:1}
+#reset.warn{background:#e9e9e9;color:#111}
+</style>
+<section class="sec">
+ <h2>Ya sonaron</h2>
+ <div class="hist" id="hist"></div>
+</section>
+<div class="foot"><span class="lab">La partida se guarda en este navegador.</span><button id="reset">Nueva partida</button></div>
+</div>
+
+<script>
+{
+const D={"songs": [["Siesta Freestyle", "Lewis OfMan"], ["Ode To The Mets", "The Strokes"], ["Luma", "Tim Burnelis"], ["Why Are Sundays So Depressing", "The Strokes"], ["NOCHES FRÍAS", "Jasiel Nuñez"], ["Tú y Yo", "La Misma Gente"], ["ASTROTHUNDER", "Travis Scott"], ["BbY WOW", "KAROL G"], ["Wine Pon You", "Doja Cat"], ["Imagination", "Foster The People"], ["we think too much", "Lil Peep"], ["n.h.i.e.", "21 Savage, Doja Cat"], ["Te Vas de Mi", "Tata Barahona"], ["California", "Los Vaguens"], ["La Conquistada", "Los Jaivas"], ["No Contesta", "Ele A El Dominio"], ["No Surprises", "Radiohead"], ["Babydoll", "Dominic Fike"], ["Corazón Frío", "Jasiel Nuñez, DannyLux"], ["Chokehold", "Sleep Token"], ["Purple Rain", "Prince"], ["Después de ti", "KAROL G, Greg Gonzalez"], ["Talento", "Yan Block, Panda Black"], ["No Face", "Drake"], ["Tokyo", "JHAYCO"], ["PERO NO TE ENAMORES", "Fuerza Regida"], ["Not The Same Anymore", "The Strokes"], ["Call Back", "Don Toliver"], ["I Really Want to Stay at Your House", "Rosa Walton"], ["7-3", "Peso Pluma"], ["Con Los Dos En La Cabeza", "Pedro Guerra, Cruzzi"], ["Chamber Of Reflection", "Mac DeMarco"], ["El Azul", "Junior H, Peso Pluma"], ["Fracaso", "Candelabro"], ["POLIS", "Neo Pistea"], ["The Adults Are Talking", "The Strokes"], ["Selfless", "The Strokes"], ["Desenfocao'", "Rauw Alejandro"], ["At The Door", "The Strokes"], ["daño", "Peso Pluma"], ["Luna (En Vivo)", "Zoé"], ["HACIENDO QUE ME AMAS", "Bad Bunny"], ["MAMA'S FAVORITE", "Ye"], ["Eternal Summer", "The Strokes"], ["Bad Decisions", "The Strokes"], ["DESEO", "Lyon la f"], ["chiclona", "Peso Pluma"], ["Maui Wowie", "Kid Cudi"], ["Brooklyn Bridge To Chorus", "The Strokes"], ["Y LLORO", "Junior H"], ["Entrega De Amor", "Los Ángeles Azules"], ["¿Y Eso?", "Rauw Alejandro"], ["La Innombrable", "Julius Popper"], ["Fiebre", "Bad Gyal"], ["Mirala", "Ñejo & Dalmata"], ["Me and Your Mama", "Childish Gambino"], ["Por Las Noches", "Peso Pluma"], ["Te Estoy Correteando", "LATIN MAFIA"], ["Juguetona (Allstar Remix)", "Yomo, Farruko y más"], ["dopamina", "Peso Pluma"], ["Se Me Nota (Agarrame)", "Chimbala, Omega"], ["Black", "Pearl Jam"], ["A TU NOMBRE", "Junior H"], ["Macacoa 2000", "Rauw Alejandro"], ["tu con el", "Peso Pluma"], ["Memories", "David Guetta, Kid Cudi"], ["mezcal", "Peso Pluma"], ["Hood Gone Love It", "Jay Rock, Kendrick Lamar"], ["caperuza", "Fuerza Regida"], ["TRES BOTELLAS", "Junior H"], ["Sin Atado", "benjitalkapone"], ["Deja", "J Alvarez, Jory Boy"], ["BnB", "Young Miko, Clarent"], ["Aqua Regia", "Sleep Token"], ["ALL THE LOVE", "Ye"], ["UPA", "Jorge Tomas"], ["Fashion Girl", "Jadiel el Incomparable"], ["ni pedo", "Peso Pluma"], ["MIENTRAS DUERMES", "Junior H"], ["Sexy Magic", "CA7RIEL & Paco Amoroso"], ["TU SANCHO", "Fuerza Regida"], ["ENTRE NOSOTROS", "Junior H"], ["malibu", "Peso Pluma"], ["ROCKSTAR", "Junior H"], ["trucha", "Peso Pluma"], ["The Summoning", "Sleep Token"], ["Vore", "Sleep Token"], ["Granite", "Sleep Token"], ["Cuando No Era Cantante", "El Bogueto, Yung Beef"], ["Super Estrella", "Fuego, Omega"], ["Dos Mil 16", "Bad Bunny"], ["Meet Me Halfway", "Black Eyed Peas"], ["PIÉNSALO", "Junior H"], ["DROGA LETAL", "Junior H, Peso Pluma"], ["bckpckbyz", "Peso Pluma"], ["intro", "Peso Pluma"], ["Sexy Bitch", "David Guetta, Akon"]], "cards": [[24, 6, 74, 42, 2, 17, 54, 49, 8], [11, 89, 77, 20, 47, 22, 61, 90, 91], [3, 58, 94, 4, 84, 80, 88, 33, 68], [39, 96, 66, 81, 69, 16, 86, 38, 67], [43, 7, 31, 59, 37, 25, 60, 27, 55], [87, 23, 51, 72, 19, 92, 52, 93, 41], [63, 29, 85, 18, 34, 35, 5, 21, 46], [9, 48, 45, 44, 32, 50, 26, 95, 83], [1, 57, 12, 36, 14, 10, 78, 0, 30], [56, 75, 62, 70, 73, 53, 71, 79, 76], [28, 13, 82, 65, 64, 40, 15, 27, 42], [38, 30, 41, 11, 10, 93, 35, 69, 3], [32, 60, 44, 81, 78, 84, 24, 29, 49], [85, 21, 74, 36, 16, 48, 91, 89, 18], [43, 14, 70, 20, 50, 77, 22, 17, 2], [45, 7, 73, 39, 51, 79, 75, 53, 52], [5, 0, 9, 26, 87, 47, 72, 6, 67], [31, 68, 94, 8, 61, 54, 23, 57, 90], [80, 56, 12, 88, 95, 92, 71, 55, 63], [59, 86, 33, 96, 46, 62, 66, 58, 76]]};
+const S=D.songs, C=D.cards;
+const pool=[...new Set(C.flat())];
+const K='bingo-erika-v1';
+let drawn=[], sel=0, armed=false;
+try{const v=JSON.parse(localStorage.getItem(K)||'[]');if(Array.isArray(v))drawn=v.filter(i=>pool.includes(i))}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(drawn))}catch(e){}};
+const n2=n=>String(n).padStart(2,'0');
+function stat(card){const set=new Set(drawn);const on=card.map(i=>set.has(i));const c=on.filter(Boolean).length;return{on,c,line:L.some(l=>l.every(k=>on[k])),bingo:c===9}}
+function showNow(anim){
+ const t=$('nt'),a=$('na'),l=$('spl');
+ if(drawn.length){const [ti,ar]=S[drawn[drawn.length-1]];t.textContent=ti;a.textContent=ar;l.hidden=false;l.href='https://open.spotify.com/search/'+encodeURIComponent(ti+' '+ar)}
+ else{t.textContent='¿Listos?';a.textContent='aprieta para sacar la primera';l.hidden=true}
+ if(anim){for(const e of [t,a]){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+}
+function render(anim){
+ showNow(anim);
+ $('cnt').textContent=drawn.length+' de '+pool.length+' canciones';
+ $('bar').style.width=(drawn.length/pool.length*100)+'%';
+ $('draw').disabled=drawn.length>=pool.length;
+ $('undo').disabled=!drawn.length;
+ const st=C.map(stat);
+ const chips=(f,cls)=>{const r=st.map((s,i)=>f(s)?`<span class="chip ${cls}">Tablero ${n2(i+1)}</span>`:'').join('');return r||'<span class="empty">Ninguno todavía</span>'};
+ $('wb').innerHTML=chips(s=>s.bingo,'b');
+ $('wli').innerHTML=chips(s=>s.line&&!s.bingo,'l');
+ $('wn').innerHTML=chips(s=>s.c===8,'');
+ $('boards').innerHTML=C.map((_,i)=>`<button data-b="${i}" class="${i===sel?'sel':''} ${st[i].bingo?'isb':''}" aria-label="Tablero ${i+1}">${n2(i+1)}</button>`).join('');
+ const s=st[sel];
+ $('grid').innerHTML=C[sel].map((si,k)=>`<div class="cell ${s.on[k]?'on':''}">${esc(S[si][0])}<small>${esc(S[si][1])}</small></div>`).join('');
+ $('ver').innerHTML=`Tablero ${n2(sel+1)}<br>${s.bingo?'¡BINGO!':s.line?'¡Tiene línea!':s.c+' de 9'}<small>${s.bingo?'Están las 9 canciones. ¡Ganador!':s.c===8?'Le falta solo 1 canción para el bingo.':'Marcadas: '+s.c+' · faltan '+(9-s.c)}</small>`;
+ $('hist').innerHTML=drawn.length?drawn.map((i,k)=>`<span class="chip"><b>${k+1}</b>${esc(S[i][0])}</span>`).reverse().join(''):'<span class="empty">Todavía no sale ninguna canción.</span>';
+}
+$('draw').addEventListener('click',()=>{
+ const left=pool.filter(i=>!drawn.includes(i));if(!left.length)return;
+ const a=new Uint32Array(1);crypto.getRandomValues(a);
+ drawn.push(left[a[0]%left.length]);save();render(true);
+});
+$('undo').addEventListener('click',()=>{drawn.pop();save();render(false)});
+$('boards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.b;render(false)});
+$('reset').addEventListener('click',()=>{
+ const b=$('reset');
+ if(!armed){armed=true;b.textContent='¿Seguro? Toca otra vez';b.classList.add('warn');setTimeout(()=>{armed=false;b.textContent='Nueva partida';b.classList.remove('warn')},4000);return}
+ armed=false;b.textContent='Nueva partida';b.classList.remove('warn');drawn=[];save();render(false);
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('draw').click()}});
+render(false);
+}
+</script>
+</body>
+</html>
